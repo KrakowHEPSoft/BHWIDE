@@ -17,16 +17,16 @@
 !======================================================================!
 !======================================================================!
 !=============== MONTE CARLO FOR WIDE-ANGLE BHABHA ====================!
-!===============            VERSION 1.08            ===================!
+!===============            VERSION 1.09            ===================!
 !======================================================================!
-!=======================  November  2026    ===========================!
+!=======================  December  2026    ===========================!
 !======================================================================!
 !======================================================================!
 !=======================     AUTHORS      =============================!
 !============  S. Jadach, W. Placzek, B.F.L. Ward  ====================!
 !======================================================================!
 !======================================================================!
-!= Last modification: 13.11.2026  ================== by: WP ===========!
+!= Last modification: 03.12.2026  ================== by: WP ===========!
 !======================================================================!
 !                                                                      !
 ! BHWIDE is based on the following papers:                             !
@@ -59,7 +59,7 @@
 ! IF( MODE =-1 ) THEN                                                  !
 ! ===================                                                  !
 ! Initialization is performed, all input parameters are transfered     !
-! through XPAR and NPAR.                                               !
+! through arrays XPAR(100) and NPAR(100).                              !
 !----------------------------------------------------------------------!
 !  Entry    Variable   Meaning                                         !
 !----------------------------------------------------------------------! 
@@ -72,6 +72,9 @@
 !  NPAR( 2)  KeyRad =1000*KeyEWC +100*KeyLib +10*KeyMod + KeyPia       !
 !                    is option switch for ElectroWeak Radiative Corr.; !
 !                    see tables in BHWID1 for more details.            !
+!  NPAR( 3) =KeyLHE = 0/1: writing events to LHE file OFF/ON           !       
+!  NPAR( 4) =NevTot Total number of events to be generated             !
+!  NPAR( 5) =InSeed Random number generator initial seed               !
 !  XPAR( 1)  CMSENE Total center mass energy [GeV]                     !
 !  XPAR( 2)         see tables in BHWID1,                              !
 !  XPAR( 3)         see tables in BHWID1,                              !
@@ -119,15 +122,15 @@
 !----------------------------------------------------------------------!
 !  NPAR(10)  NEVGEN  Number of generated MC events                     !
 !  NPAR(20)  NEVGEN  Number of generated MC events                     !
-!  XPAR(10)    XSEC  Total x-section [pb]                              !
-!  XPAR(11)   RXSEC  The relative (statistical) error of XSEC          !
-!  XPAR(20)          Crude total MC x-section [pb] which is necessary  !
+!  XPAR(20)    XSEC  Total x-section [pb]                              !
+!  XPAR(21)   RXSEC  The relative (statistical) error of XSEC          !
+!  XPAR(30)          Crude total MC x-section [pb] which is necessary  !
 !                    for rescaling histograms in run                   !
 !                    with weighted events.                             !
-!  XPAR(21)          =0, error of XPAR(20) is zero                     !
+!  XPAR(31)          =0, error of XPAR(30) is zero                     !
 !----------------------------------------------------------------------!
 ! For constant weight option KEYWGT=0 (convevience in rescaling histos)!
-! we put XPAR(20,21)=XPAR(10,11)                                       !
+! we put XPAR(30,31)=XPAR(20,21)                                       !
 ! For MODE=1 program is called upon many times in the process of       !
 ! rescaling histograms and therefore no output is printed.             !
 !                                                                      !
@@ -155,10 +158,14 @@
       DIMENSION  XPAR(*),NPAR(*)
       COMMON / INOUT  / NINP,NOUT    
       COMMON / BHPAR3 / KEYRAD,KEYOPT
-      SAVE   / INOUT  /, / BHPAR3 /
+      COMMON / PRNAME / ProgName
+      CHARACTER*80 ProgName
+      SAVE   / INOUT  /, / BHPAR3 /, / PRNAME /
       SAVE   NEVG
-!-- Data
-      CHARACTER*64 Logo(42)
+!--- Program name and version for LHE file
+      DATA ProgName /'"BHWIDE" version="1.09"'/
+!--- Program logo
+      CHARACTER*64 Logo(44)
       DATA Logo /
      &'***************************************************************',
      &'***************************************************************',
@@ -172,11 +179,11 @@
      &'* BBBBBBB   BBB   BBB  BBBBB    BBBB  BBB  BBBBBBB    BBBBBBB *',       
      &'***************************************************************',
      &'*     MC Event Generator for Wide-Angle Bhabha Scattering     *',
-     &'*                    BHWIDE version 1.08                      *',
+     &'*                    BHWIDE version 1.09                      *',
      &'***************************************************************',
      &'*********************** November 2026 *************************',
      &'***************************************************************',
-     &'*              Last modification: 13.11.2026                  *',
+     &'*              Last modification: 09.12.2026                  *',
      &'***************************************************************',
      &'*                        AUTHORS:                             *',
      &'*          S. Jadach              (Deceased)                  *',
@@ -188,17 +195,19 @@
      &'*     Phys. Lett. B390 (1997) 298; hep-ph/9608412.            *',
      &'***************************************************************',
      &'*                        HISTORY:                             *',
-     &'* (1) September 1995:  version 1.00                           *',
-     &'* (2) September 1996:  version 1.01                           *',
-     &'* (3) February  2001:  version 1.02                           *',
-     &'* (4) March     2001:  version 1.03                           *',
-     &'* (5) May       2001:  version 1.04                           *',
-     &'* (6) December  2010:  version 1.05                           *',
-     &'* (7) December  2024:  version 1.06                           *',
-     &'* (8) January   2025:  version 1.07                           *',
-     &'* (9) November  2026:  version 1.08                           *',
+     &'*  (1) September 1995:  version 1.00                          *',
+     &'*  (2) September 1996:  version 1.01                          *',
+     &'*  (3) February  2001:  version 1.02                          *',
+     &'*  (4) March     2001:  version 1.03                          *',
+     &'*  (5) May       2001:  version 1.04                          *',
+     &'*  (6) December  2010:  version 1.05                          *',
+     &'*  (7) December  2024:  version 1.06                          *',
+     &'*  (8) January   2025:  version 1.07                          *',
+     &'*  (9) November  2026:  version 1.08                          *',
+     &'* (10) December  2026:  version 1.09                          *',
      &'***************************************************************',
-     &'*   https:/placzek.web.cern.ch/bhwide                         *',
+     &'*   https://placzek.web.cern.ch/bhwide                        *',
+     &'*   https://github.com/KrakowHEPSoft/BHWIDE                   *',
      &'***************************************************************',
      &'***************************************************************',
      &' '/ 

@@ -1,0 +1,8 @@
+# Example of USER input file for BHWIDE, see bhw_default.inp for more details.
+# Specific parameters set-up for BHWIDE demo program.
+events  100000
+seed    13713
+cmsene  91.1879
+lhe     demo.lhe
+keywgt  0
+keylhe  1

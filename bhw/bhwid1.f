@@ -13,7 +13,6 @@
 !======================================================================!
 !=======================     AUTHORS      =============================!
 !============   S. Jadach, W. Placzek and B.F.L. Ward  ================!
-!===================  VERSION 1.08 November 2026  =====================!
 !======================================================================!
 !                                                                      !
 ! Main subprogram in MC multiphoton generator for Bhabha scattering.   !
@@ -47,7 +46,7 @@
 ! IF( MODE =-1 ) THEN                                                  !
 ! ===================                                                  !
 ! Initialization is performed, all input parameters are transfered     !
-! through XPAR and NPAR.                                               !
+! through arrays XPAR(100) and NPAR(100).                              !
 ! In the following table we indicate the meaning of NPAR, XPAR.        !
 !                                                                      !
 !      Table,           Input parameters of BHWID1                     !
@@ -89,9 +88,12 @@
 !                   =2 ON, S. Eidelman, F. Jegerlehner, Z.Phys.C(1995) !
 !                   =3 ON, Burkhardt and Pietrzyk 1995 (Moriond).      !
 !                   =4 ON, F. Jegerlehner, 21 October 2025.            !
-!                   =5 ON, F. Jegerlehner, 24 July 2026.            !
+!                   =5 ON, F. Jegerlehner, 24 July 2026.               !
 !                   NOTE: Now it works for both ALIBABA and BABAMC     !
 !                         rutines as well as for KeyEWC=0!             !
+!  NPAR( 3) =KeyLHE = 0/1: writing events to LHE file OFF/ON           !       
+!  NPAR( 4) =NevTot Total number of events to be generated             !
+!  NPAR( 5) =InSeed Random number generator initial seed               !
 !  XPAR( 1) =CMSENE Total center mass energy [GeV]                     !
 !  XPAR( 2) =THMINP Minimum scattering angle [deg] for positron        !
 !  XPAR( 3) =THMAXP Maximum scattering angle [deg] for positron        !
@@ -192,14 +194,14 @@
 !----------------------------------------------------------------------! 
 !  NPAR(10)  NEVGEN  Number of generated MC events                     !
 !  NPAR(20)  IEVENT  Number of generated MC events                     !
-!  XPAR(10)   XMCPB  Total x-section [pb]                              !
-!  XPAR(11)    EREL  The relative error of XPAR(10)                    !
-!  XPAR(12)     XMC  Total x-section [GEV**(-2)]                       !
-!  XPAR(20)  SIG0PB  Crude total MC x-section [pb] which is necessary  !
+!  XPAR(20)   XMCPB  Total x-section [pb]                              !
+!  XPAR(21)    EREL  The relative error of XPAR(10)                    !
+!  XPAR(22)     XMC  Total x-section [GEV**(-2)]                       !
+!  XPAR(30)  SIG0PB  Crude total MC x-section [pb] which is necessary  !
 !                    for rescaling histograms in run with              !
 !                    weighted events.                                  !
-!  XPAR(21)          =0, error of XPAR(20) is zero                     !
-!  XPAR(22)    SIG0  Crude x-section as XPAR(20) but in [GeV**(-2)]    !
+!  XPAR(31)          =0, error of XPAR(20) is zero                     !
+!  XPAR(32)    SIG0  Crude x-section as XPAR(30) but in [GeV**(-2)]    !
 !----------------------------------------------------------------------!
 ! For constant weight option KEYWGT=0 (convevience in rescaling histos)!
 ! we put XPAR(20,21,22)=XPAR(10,11,12)                                 !   
@@ -216,7 +218,7 @@
 ! ENDIF                                                                !
 ! ====                                                                 !
 !----------------------------------------------------------------------!
-! Last update: 13.11.2026                   by: W. Placzek, Krakow     !
+! Last update: 04.12.2026                   by: W. Placzek, Krakow     !
 !======================================================================!
       IMPLICIT REAL*8(A-H,O-Z)   
       PARAMETER( PI = 3.1415926535897932D0, ALFINV = 137.035999177D0)
@@ -247,15 +249,34 @@
       COMMON / WGTALL / WTMOD,WTCRUD,WTTRIG,WTSET(300)        
       COMMON / WGTSUP / WKP,WKQ,WTT1,WTT2,FPHS,FYFSU,FYFSD,WT3
       COMMON / INOUT  / NINP,NOUT 
+! Input/Output directory path-name
+      COMMON / IODIRN / InpDir,OutDir
+      CHARACTER*256 InpDir,OutDir
+      SAVE / IODIRN / 
       SAVE   / BHPAR1 /, / BHPAR2 /, / BHPAR3 /, / TRANSR / 
       SAVE   / MOMS1  /, / MOMS2  /, / MOMZ1  /, / MOMZ2 /, / MOMSET /
       SAVE   / WGTALL /, / WGTSUP /, / INOUT  /, / BHPARZ/, / BHCRUD /
       SAVE   SVAR, WTMAX, TRMX2, EMIN, IDA,IDC, KEYWGT, KEYREM, KEYUPD
       SAVE   IDGEN, NEVGEN, IEVENT, SIG0PB
+      INTEGER UnitLHE
+      SAVE UnitLHE
+      CHARACTER*256 InpFile 
       REAL*8 DRVEC(100)
 !    
       IF(MODE.EQ.-1) THEN        
 *     ===================
+! Read input parameters from default data file
+      InpFile = TRIM(InpDir)//'/'//'bhw_default.inp'
+      OPEN(NEWUNIT = InpUnit, FILE = InpFile, STATUS = 'OLD',
+     &     ACTION='READ', IOSTAT=IOStatus)
+      IF (IOStatus .NE. 0) THEN
+         WRITE(6,*) '>>> BHWID1: Could not open input file: ',
+     &           TRIM(InpFile)
+          STOP 1
+      ENDIF
+      CALL BhwDat(InpUnit,InpFile,XPAR,NPAR)
+! Read input parameters from user data file
+      CALL BhwUser(XPAR,NPAR)   
 ! Set input parameters
       CALL FILBHW(XPAR,NPAR)       
       SVAR  = CMSENE**2      
@@ -301,7 +322,11 @@
       CALL GBOOK1(9001,' Total weight distribution $',60,-1D0,11D0)
       KEYWGT = MOD(KEYOPT,100)/10   
       KEYREM = MOD(KEYOPT,1000)/100   
-      KEYUPD = MOD(KEYRAD,1000)/100   
+      KEYUPD = MOD(KEYRAD,1000)/100
+! Initialize LHE file, if requested
+      KeyLHE = NPAR(3)
+      IF (KeyLHE .EQ. 1) CALL LHEinit(UnitLHE)
+!      
       IEVENT=0  
       NEVGEN=0
       ELSEIF(MODE.EQ.0) THEN     
@@ -408,6 +433,9 @@
         WTMOD  = WT
         CALL GMONIT(  0, IDGEN, SIG0PB, WTMAX,1D0)
       ENDIF
+! Write event in LHE format file, if requested      
+      IF (KeyLHE .EQ. 1) CALL LHEwrite(UnitLHE,KEYWGT)
+!      
       ELSE 
 *     ==== 
       NPAR(10)= NEVGEN  
@@ -420,20 +448,22 @@
       XSMCPB = SIG0PB*AWTOT 
       EREL   = DWTOT 
       ERMC   = XSMCPB*EREL 
-      XPAR(10) = XSMCPB
-      XPAR(11) = EREL
-      XPAR(12) = XSMC 
+      XPAR(20) = XSMCPB
+      XPAR(21) = EREL
+      XPAR(22) = XSMC 
       IF(KEYWGT.EQ.0) THEN 
 ! ...WT=1  events, normal option... 
-         XPAR(20)=XSMCPB 
-         XPAR(21)=EREL 
-         XPAR(22)=XSMC  
+         XPAR(30)=XSMCPB 
+         XPAR(31)=EREL 
+         XPAR(32)=XSMC  
       ELSE
 ! ...Weighted events, additional information on x-sections 
-         XPAR(20)= SIG0PB
-         XPAR(21)= 0D0  
-         XPAR(22)= SIG0
+         XPAR(30)= SIG0PB
+         XPAR(31)= 0D0  
+         XPAR(32)= SIG0
       ENDIF    
+! Finalize writing events in LHE format file, if requested      
+      IF (KeyLHE .EQ. 1) CALL LHEfinish(UnitLHE,XPAR)
 ! Printout only for MODE=2
       IF(MODE.EQ.1) RETURN    
 !=====(((
@@ -505,7 +535,7 @@
 ! In this routine input parameters are set up and stored in            !
 ! appriopriate COMMON blocks.                                          !
 !----------------------------------------------------------------------!
-! Last update: 12.11.2026                   by: W. Placzek             !
+! Last update: 04.12.2026                   by: W. Placzek             !
 !----------------------------------------------------------------------!
       IMPLICIT REAL*8 (A-H,O-Z)   
       DIMENSION  XPAR(*), NPAR(*) 
@@ -575,6 +605,9 @@ C      SAVE   / BHPAR1 /, / BHPAR2 /, / BHPAR3 /, / BHPAR4 /, / BHPARZ /
 ! Switches/keys
       KeyOpt = NPAR(1)
       KeyRad = NPAR(2)
+      KeyLHE = NPAR(3)
+      NevTot = NPAR(4)
+      InSeed = NPAR(5)
       KeyRnd = MOD(KeyOpt,10)   
       KeyWgt = MOD(KeyOpt,100)/10   
       KeyCha = MOD(KeyOpt,1000)/100   
@@ -622,6 +655,20 @@ C      SAVE   / BHPAR1 /, / BHPAR2 /, / BHPAR3 /, / BHPAR4 /, / BHPARZ /
         WRITE(NOUT,*)'>> FILBHW: Wrong KeyPia !!!, KeyPia=',KeyPia
         WRITE(NOUT,*)'>> For KeyEWC >0, KeyPia must be >0 too!'
         STOP
+      ENDIF
+! Initialization of random number generator      
+      InSeed = npar(5)
+      IF (InSeed .GT. 0) THEN
+         IF (KeyRnd .EQ. 1) THEN
+            CALL MARINI(InSeed,0,0)
+         ELSEIF (KeyRnd .EQ. 2) THEN
+            CALL ECUINI(InSeed,InSeed*3)
+         ELSEIF (KeyRnd .EQ. 3) THEN
+            CALL CARINI(InSeed)
+         ELSE
+            WRITE(6, *)'>> Wrong value of KeyRnd = ',KeyRnd
+            STOP 1
+         ENDIF
       ENDIF
 !--------------------------------------------------
 ! Electron mass and s-variable
@@ -746,6 +793,9 @@ cc      trmid = SVAR*       (1 -beteli*betelf*COS(thmid))/2 -2*AMEL**2
       WRITE(NOUT,BXL1I) KeyLib,     ' EWC Libary choice ','KeyLib','  '
       WRITE(NOUT,BXL1I) KeyMod,     ' QED Mat.El. choice','KeyMod','  '
       WRITE(NOUT,BXL1I) KeyPia,     ' Vac. Pol. Switch  ','KeyPia','  '
+      WRITE(NOUT,BXL1I) KeyLHE,     ' LHE file Switch   ','KeyLHE','N3'
+      WRITE(NOUT,BXL1I) NevTot,     ' Requested events  ','NevTot','N4'
+      WRITE(NOUT,BXL1I) InSeed,     ' RNG initial seed  ','InSeed','N5'
       WRITE(NOUT,BXL1F) CMSENE,     ' CMS energy   [GeV]','CMSENE','X1'
       WRITE(NOUT,BXL1G) SVAR  ,     ' CMSENE^2   [GeV^2]','SVAR  ','  '
       WRITE(NOUT,BXL1F) THMINP,     ' Theta_Min_e+ [deg]','THMINP','X2'
@@ -778,6 +828,205 @@ cc      trmid = SVAR*       (1 -beteli*betelf*COS(thmid))/2 -2*AMEL**2
       WRITE(NOUT,BXCLO)  
       END 
 
+      SUBROUTINE BhwDat(InpUnit,InpFile,xpar,npar)
+*     ******************************************** 
+!------------------------------------------------------------------!
+!     Reading input parameters from data file.                     !
+!     INPUT:  InpUnit - unit corrresponding to input data file.    !
+!     OUTPUT: xpar, npar - vectors with input parameters.          !
+!------------------------------------------------------------------!
+!     Based on the code provided by Karl Ehataht from FCC-ee       !
+!     software group.                                              !
+!     Customised by: Wieslaw Placzek         Krakow, December 2026 !
+!     Last update: 04.12.2026         by: WP                       !
+!------------------------------------------------------------------!
+      USE ISO_FORTRAN_ENV, ONLY: IOSTAT_END, IOSTAT_EOR
+      IMPLICIT REAL*8 (a-h,o-z)
+! Les Houches Event (LHE) format file name
+      COMMON / LHEFLN / LHEFile
+      CHARACTER*256 LHEFile
+      CHARACTER*4096 InpLine,ValueArg
+      CHARACTER(*), PARAMETER :: Whitespace = ' '//ACHAR(9)//
+     &     ACHAR(11)//ACHAR(12)//ACHAR(13)
+      INTEGER InpUnit,LineNumber,First,Split,Last,IOStatus
+      CHARACTER*256 InpFile
+      DIMENSION xpar(*),npar(*)
+      SAVE 
+!
+      KeyOpt = npar(1)
+      KeyRad = npar(2)
+      KeyRnd = MOD(KeyOpt,10)   
+      KeyWgt = MOD(KeyOpt,100)/10   
+      KeyCha = MOD(KeyOpt,1000)/100   
+      KeyZof = MOD(KeyOpt,10000)/1000   
+      KeyPia = MOD(KeyRad,10)
+      KeyMod = MOD(KeyRad,100)/10 
+      KeyLib = MOD(KeyRad,1000)/100 
+      KeyEWC = MOD(KeyRad,10000)/1000
+! Reading input parameters from data file and filling BHWIDE paremeter arrays
+      LineNumber = 0
+      DO
+         READ(InpUnit,'(A)',ADVANCE='NO',IOSTAT=IOStatus)
+     &        InpLine
+         IF (IOStatus .EQ. IOSTAT_END) EXIT
+         LineNumber = LineNumber + 1
+         IF (IOStatus .NE. IOSTAT_EOR) GOTO 90
+         First = VERIFY(InpLine,Whitespace)
+         IF (First.EQ.0) CYCLE
+         IF (InpLine(First:First).EQ.'#') CYCLE
+         Last = VERIFY(InpLine,Whitespace,BACK=.TRUE.)
+         Split = SCAN(InpLine(First:Last),Whitespace)
+         IF (Split.EQ.0) GOTO 90
+         Split = First+Split-1
+         ValueArg = InpLine(Split:Last)
+         ValueArg = ValueArg(VERIFY(ValueArg,Whitespace):)
+         IF (InpLine(First:Split-1).EQ.'lhe') THEN
+            IF (LEN_TRIM(ValueArg).GT.LEN(LHEFile)) GOTO 90
+            LHEFile = ValueArg
+            CYCLE
+         ENDIF
+         IF (VERIFY(TRIM(ValueArg),'0123456789+-.eEdD').NE.0)
+     &        GOTO 90
+         SELECT CASE (InpLine(First:Split-1))
+         CASE ('events')
+            READ(ValueArg,*,IOSTAT=IOStatus) NevTot
+            IF (IOStatus.NE.0) GOTO 90
+            IF (NevTot.LE.0) GOTO 90
+            npar( 4) = NevTot
+         CASE ('seed')
+            READ(ValueArg,*,IOSTAT=IOStatus) InSeed
+            IF (IOStatus.NE.0) GOTO 90
+            IF (SeedIn.LT.0 .OR. SeedIn.GT.900000000) GOTO 90
+            npar( 5) = InSeed
+         CASE ('cmsene')
+            READ(ValueArg,*,IOSTAT=IOStatus) CMSEne
+            xpar( 1) = CMSEne
+        CASE ('thminp')
+            READ(ValueArg,*,IOSTAT=IOStatus) ThMinp
+            xpar( 2) = ThMinp
+        CASE ('thmaxp')
+            READ(ValueArg,*,IOSTAT=IOStatus) ThMaxp
+            xpar( 3) = ThMaxp
+         CASE ('thmine')
+            READ(ValueArg,*,IOSTAT=IOStatus) ThMine
+            xpar( 4) = ThMine
+         CASE ('thmaxe')
+            READ(ValueArg,*,IOSTAT=IOStatus) ThMaxe
+            xpar( 5) = ThMaxe
+         CASE ('enminp')
+            READ(ValueArg,*,IOSTAT=IOStatus) EnMinp
+            xpar( 6) = EnMinp
+         CASE ('enmine')
+            READ(ValueArg,*,IOSTAT=IOStatus) EnMine
+            xpar( 7) = EnMine
+         CASE ('acolli')
+            READ(ValueArg,*,IOSTAT=IOStatus) Acolli
+            xpar( 8) = Acolli
+        CASE ('epscms')
+            READ(ValueArg,*,IOSTAT=IOStatus) epsCMS
+            xpar( 9) = epsCMS
+         CASE ('wtmax')
+            READ(ValueArg,*,IOSTAT=IOStatus) WTMAX
+            xpar(10) = WTMAX
+         CASE ('amaz')
+            READ(ValueArg,*,IOSTAT=IOStatus) AMAZ
+            xpar(11) = AMAZ
+         CASE ('gammz')
+            READ(ValueArg,*,IOSTAT=IOStatus) GAMMZ
+            xpar(12) = GAMMZ
+         CASE ('sinw2')
+            READ(ValueArg,*,IOSTAT=IOStatus) SINW2
+            xpar(13) = SINW2     
+         CASE ('amtop')
+            READ(ValueArg,*,IOSTAT=IOStatus) AMTOP
+            xpar(14) = AMTOP
+         CASE ('amhig')
+            READ(ValueArg,*,IOSTAT=IOStatus) AMHIG
+            xpar(15) = AMHIG
+         CASE ('keywgt')
+            READ(ValueArg,*,IOSTAT=IOStatus) KeyWgt
+         CASE ('keyrnd')
+            READ(ValueArg,*,IOSTAT=IOStatus) KeyRnd
+         CASE ('keycha')
+            READ(ValueArg,*,IOSTAT=IOStatus) KeyCha
+         CASE ('keyzof')
+            READ(ValueArg,*,IOSTAT=IOStatus) KeyZof
+         CASE ('keyewc')
+            READ(ValueArg,*,IOSTAT=IOStatus) KeyEWC
+         CASE ('keylib')
+            READ(ValueArg,*,IOSTAT=IOStatus) KeyLib
+         CASE ('keymod')
+            READ(ValueArg,*,IOSTAT=IOStatus) KeyMod
+         CASE ('keypia')
+            READ(ValueArg,*,IOSTAT=IOStatus) KeyPia
+         CASE ('keylhe')
+            READ(ValueArg,*,IOSTAT=IOStatus) KeyLHE
+            npar( 3) = KeyLHE
+         CASE DEFAULT
+            GOTO 90
+         END SELECT
+         IF (IOStatus.NE.0) GOTO 90
+      ENDDO
+      CLOSE(InpUnit)
+      KeyOpt = 1000*KeyZof +100*KeyCha +10*KeyWgt + KeyRnd
+      KeyRad = 1000*KeyEWC + 100*KeyLib + 10*KeyMod + KeyPia
+      npar( 1) = KeyOpt
+      npar( 2) = KeyRad
+!     
+      RETURN
+ 90   WRITE(6,'(A,A,A,I0)') '>>> Invalid input entry in ',
+     &     TRIM(InpFile), ' at line ', LineNumber
+      print*,'First = ',First
+      STOP 1
+      END
+
+      SUBROUTINE BhwUser(xpar,npar)
+*     ***************************** 
+!------------------------------------------------------------------!
+!     Reading input parameters from USER data file, if supplied.   !
+!     OUTPUT: xpar, npar - vectors with input parameters.          !
+!------------------------------------------------------------------!
+!     Based on the code provided by Karl Ehataht from FCC-ee       !
+!     software group.                                              !
+!     Customised by: Wieslaw Placzek         Krakow, December 2026 !
+!     Last update: 04.12.2026         by: WP                       !
+!------------------------------------------------------------------!
+      USE ISO_FORTRAN_ENV, ONLY: IOSTAT_END, IOSTAT_EOR
+      IMPLICIT NONE
+      DOUBLE PRECISION xpar(*)
+      INTEGER npar(*)
+! Les Houches Event (LHE) format file name
+      COMMON / LHEFLN / LHEFile
+      CHARACTER*256 LHEFile
+      CHARACTER*256 ProgName,InpFile
+      INTEGER InpUnit,IOStatus,i
+!
+! Checking program arguments and opening user input file, if supplied      
+      CALL GET_COMMAND_ARGUMENT(0, ProgName)
+      IF (COMMAND_ARGUMENT_COUNT() .GT. 1) THEN
+         WRITE(6,*) '>> Usage: ',TRIM(ProgName),' [input-file]'
+         STOP 1
+      ELSEIF (COMMAND_ARGUMENT_COUNT() .EQ. 1) THEN
+         CALL GET_COMMAND_ARGUMENT(1, InpFile, STATUS = IOStatus)
+         IF (IOStatus .NE .0 .OR. InpFile .EQ. ' ') THEN
+            WRITE(6,*) '>>> Invalid input file argument'
+            STOP 1
+         ENDIF
+         IF (TRIM(InpFile).EQ.'-h' .OR. TRIM(InpFile).EQ.'--help') THEN
+            WRITE(6,*) '>> Usage: ',TRIM(ProgName),' [input-file]'
+            STOP 1
+         ENDIF
+         OPEN(NEWUNIT = InpUnit, FILE = TRIM(InpFile), STATUS = 'OLD',
+     &        ACTION = 'READ', IOSTAT = IOStatus)
+         IF (IOStatus.NE.0) THEN
+            WRITE(6,*) '>>> Could not open input file: ',TRIM(InpFile)
+            STOP 1
+         ENDIF
+! Reading from user input file         
+         CALL BhwDat(InpUnit,InpFile,xpar,npar)
+      ENDIF
+      END
+      
       FUNCTION dsigbo(tran)
 *     *********************
 ! Differential Born cross section dsigma/dt in pb.

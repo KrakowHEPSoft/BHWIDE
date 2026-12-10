@@ -1,0 +1,465 @@
+    
+ ==============================================
+ ==========*********************===============
+ ========***   BHWIDE demo   ***===============
+ ==========*********************===============
+ ==============================================
+    
+        *************************************************************** 
+        *************************************************************** 
+        * BBBBBBB   BBB   BBB  BBB       BBB  BBB  BBBBBBB    BBBBBBB * 
+        * BBB  BBB  BBB   BBB  BBB       BBB  BBB  BBB  BBB   BBB     * 
+        * BBB  BBB  BBB   BBB  BBB       BBB  BBB  BBB   BBB  BBB     * 
+        * BBBBBBB   BBBBBBBBB  BBB       BBB  BBB  BBB   BBB  BBBBBB  * 
+        * BBBBBBB   BBBBBBBBB  BBB   B   BBB  BBB  BBB   BBB  BBBBBB  * 
+        * BBB  BBB  BBB   BBB  BBB  BBB  BBB  BBB  BBB   BBB  BBB     * 
+        * BBBBBBBB  BBB   BBB  BBBBBB BBBBBB  BBB  BBB  BBB   BBB     * 
+        * BBBBBBB   BBB   BBB  BBBBB    BBBB  BBB  BBBBBBB    BBBBBBB * 
+        *************************************************************** 
+        *     MC Event Generator for Wide-Angle Bhabha Scattering     * 
+        *                    BHWIDE version 1.09                      * 
+        *************************************************************** 
+        *********************** November 2026 ************************* 
+        *************************************************************** 
+        *              Last modification: 09.12.2026                  * 
+        *************************************************************** 
+        *                        AUTHORS:                             * 
+        *          S. Jadach              (Deceased)                  * 
+        *          W. Placzek             (wieslaw.placzek@uj.edu.pl) * 
+        *          B.F.L. Ward            (bfl_ward@baylor.edu)       * 
+        *************************************************************** 
+        *                        PAPERS:                              * 
+        * [1] S. Jadach, W. Placzek, B.F.L. Ward,                     * 
+        *     Phys. Lett. B390 (1997) 298; hep-ph/9608412.            * 
+        *************************************************************** 
+        *                        HISTORY:                             * 
+        *  (1) September 1995:  version 1.00                          * 
+        *  (2) September 1996:  version 1.01                          * 
+        *  (3) February  2001:  version 1.02                          * 
+        *  (4) March     2001:  version 1.03                          * 
+        *  (5) May       2001:  version 1.04                          * 
+        *  (6) December  2010:  version 1.05                          * 
+        *  (7) December  2024:  version 1.06                          * 
+        *  (8) January   2025:  version 1.07                          * 
+        *  (9) November  2026:  version 1.08                          * 
+        * (10) December  2026:  version 1.09                          * 
+        *************************************************************** 
+        *   https://placzek.web.cern.ch/bhwide                        * 
+        *   https://github.com/KrakowHEPSoft/BHWIDE                   * 
+        *************************************************************** 
+        *************************************************************** 
+                                                                        
+
+
+ ===========================================================================
+ =               *********************************                         =
+ =                 BHWIDE: INPUT PARAMETRES                                =
+ =               *********************************                         =
+ =                1                  OPTIONS  Switches       KeyOpt     N1 =
+ =                0                  Z Switch-OFF            KeyZof        =
+ =                0                  Channel   Choice        KeyCha        =
+ =                0                  Weighting Switch        KeyWgt        =
+ =                1                  Rand. Numb. Switch      KeyRnd        =
+ =             1215                  RAD. COR. Switches      KeyRad     N2 =
+ =                1                  EW Correct. Switch      KeyEWC        =
+ =                2                  EWC Libary choice       KeyLib        =
+ =                1                  QED Mat.El. choice      KeyMod        =
+ =                5                  Vac. Pol. Switch        KeyPia        =
+ =                1                  LHE file Switch         KeyLHE     N3 =
+ =           100000                  Requested events        NevTot     N4 =
+ =            13713                  RNG initial seed        InSeed     N5 =
+ =      91.18790000                  CMS energy   [GeV]      CMSENE     X1 =
+ =    8315.2331                      CMSENE^2   [GeV^2]      SVAR          =
+ =      10.00000000                  Theta_Min_e+ [deg]      THMINP     X2 =
+ =     170.00000000                  Theta_Max_e+ [deg]      THMAXP     X3 =
+ =      10.00000000                  Theta_Min_e- [deg]      THMINE     X4 =
+ =     170.00000000                  Theta_Max_e- [deg]      THMAXE     X5 =
+ =       0.17453293                  Theta_Min_e+ [rad]      THMIRP        =
+ =       2.96705973                  Theta_Max_e+ [rad]      THMARP        =
+ =       0.17453293                  Theta_Min_e- [rad]      THMIRE        =
+ =       2.96705973                  Theta_Max_e- [rad]      THMARE        =
+ =       0.20000000                  Energy_Min_e+[GeV]      ENMINP     X6 =
+ =       0.20000000                  Energy_Min_e-[GeV]      ENMINE     X7 =
+ =       0.00438655                  E_Min_e+/E_beam         XEMINP        =
+ =       0.00438655                  E_Min_e-/E_beam         XEMINE        =
+ =      10.00000000                  Acollinearity[deg]      ACOLLI     X8 =
+ =       0.17453293                  Acollinearity[rad]      ACOLLR        =
+ =   0.60755734E-03                  Trasf_Min [GeV^2]       TRMIN         =
+ =    8315.2331                      Trasf_Max [GeV^2]       TRMAX         =
+ =   0.73065581E-07                  Xi_Min=TRMIN/SVAR       XIMIN         =
+ =    1.0000000                      Xi_Max=TRMAX/SVAR       XIMAX         =
+ =   0.10000000E-04                  Soft-Photon Cut         EPSCMS     X9 =
+ =   0.10000000E-06                  Internal Soft Cut       DEL           =
+ =       3.00000000                  Maximum Weight          WTMAX     X10 =
+ =      91.18790000                  Z mass [GeV]            AMAZ      X11 =
+ =       2.49597411                  Z width [GeV]           GAMMZ     X12 =
+ =       0.22424574                  sin^2(theta_W)          SINW2     X13 =
+ =     172.60000000                  t-quark mass [GeV]      AMTOP     X14 =
+ =     125.13000000                  Higgs   mass [GeV]      AMHIG     X15 =
+ =    5643.9977                      Born Xsecion [pb]       BORNXS        =
+ ===========================================================================
+
+ =====================DUMPS====================
+  P2  -43.1184047278705  12.4824826893737   7.8282896513056  45.5663397640498
+  Q2   43.1417536253817 -12.4891638660341  -7.8375446421304  45.5918548232499
+ PHO   -0.0233490566430   0.0067102671995   0.0042050601688   0.0246553982533
+ PHO    0.0000001591318  -0.0000290905392   0.0050499306561   0.0050500144471
+ SUM    0.0000000000000   0.0000000000000   0.0000000000000  91.1879000000000
+ =====================DUMPS====================
+  P2    9.1020879219514  -1.2527234432935  44.6586044987313  45.5939499999674
+  Q2   -9.0858122247628   1.2504857603912 -44.5787403964898  45.5124136255081
+ PHO   -0.0162756971886   0.0022376829023  -0.0798641022415   0.0815363745244
+ SUM    0.0000000000000  -0.0000000000000   0.0000000000000  91.1879000000000
+ =====================DUMPS====================
+  P2    4.1446178527307  -7.8337253438735  39.7878071317775  40.7629084649889
+  Q2   -4.1437479878219   7.8321126341632 -44.6614133043046  45.5319061131844
+ PHO    0.0000327978328  -0.0000967314473   4.8832498743297   4.8832498753979
+ PHO   -0.0009026627416   0.0017094411576  -0.0096437018026   0.0098355464288
+ SUM    0.0000000000000  -0.0000000000000   0.0000000000000  91.1879000000000
+ =====================DUMPS====================
+  P2   -6.5769652982612 -26.3850289930880  36.5852983641890  45.5841012213522
+  Q2    6.5705914232509  26.3590572558998 -36.5467277462944  45.5371922750403
+ PHO    0.0078285200004   0.0314387361941  -0.0435663443471   0.0542927823808
+ PHO   -0.0014519136788  -0.0054680459202   0.0077301533368   0.0095792927780
+ PHO   -0.0000027313114   0.0000010469143  -0.0027344268843   0.0027344284488
+ SUM   -0.0000000000000  -0.0000000000000   0.0000000000001  91.1879000000000
+ =====================DUMPS====================
+  P2   -7.3395333829545  -7.0238344827789  44.4190658744987  45.5659567500251
+  Q2    6.8288065955163   6.5649284667019 -41.4372496676252  42.5061942023761
+ PHO    0.3388383883390   0.2946410647662  -1.9407464933302   1.9920144983991
+ PHO    0.1754282753569   0.1678885815973  -1.0622143416310   1.0896150527558
+ PHO   -0.0042613816788  -0.0043181687142   0.0255261805289   0.0262372225521
+ PHO    0.0009943684695   0.0009556845905  -0.0060327707045   0.0061884104633
+ PHO   -0.0002728630485  -0.0002611461627   0.0016512182633   0.0016938634285
+ SUM   -0.0000000000000   0.0000000000000  -0.0000000000000  91.1879000000000
+ Ievent =   10000   [ 10%]
+ Ievent =   20000   [ 20%]
+ Ievent =   30000   [ 30%]
+ Ievent =   40000   [ 40%]
+ Ievent =   50000   [ 50%]
+ Ievent =   60000   [ 60%]
+ Ievent =   70000   [ 70%]
+ Ievent =   80000   [ 80%]
+ Ievent =   90000   [ 90%]
+ Ievent =  100000   [100%]
+
+
+ ===========================================================================
+ =               *********************************                         =
+ =                 BHWIDE:        WINDOW A                                 =
+ =               *********************************                         =
+ =           100000                  Accepted total          NEVGEN     A1 =
+ =           755790                  Raw prior reject.       IEVENT     A2 =
+ =    5466.2808      +- 9.97950598   Xsec M.C. [pb]          XSECMC     A3 =
+ =       0.00182565                  relat. error            ERELMC     A4 =
+ =       0.39803831  +- 0.00182565   weight  M.C.            AWT        A5 =
+ =                7                  WT<0                    NEVNEG     A6 =
+ =              110                  WT>WTMAX                NEVOVE     A7 =
+ =       3.00000000                  Maximum WT              WWMX       A8 =
+ ===========================================================================
+
+
+
+ ===========================================================================
+ =               *********************************                         =
+ =                 BHWIDE:        WINDOW B                                 =
+ =               *********************************                         =
+ =       0.54357477  +- 0.00080550  WT1*WT2*T/TP*T/TQ                   B1 =
+ =       0.95500422  +- 0.00025234  WT3 from KINO4                      B2 =
+ =       1.79937810  +- 0.00048060  YFS formfac              WT         B4 =
+ =       0.39803831  +- 0.00182565  TOTAL                               B5 =
+ =       0.00043306  +- 0.00008797  xsec/xtot: WT>WTMAX      WT         B6 =
+ =      -0.00000211  +--0.00000112  xsec/xtot: WT<0          WT         B7 =
+ ===========================================================================
+
+
+
+ ===========================================================================
+ =               *********************************                         =
+ =                 BHWIDE:        WINDOW C                                 =
+ =               Built-in average control weights.                         =
+ =               Should equal one +- statist. err.                         =
+ =               *********************************                         =
+ =       0.99910832  +- 0.00097755  <WCTA1>                             C1 =
+ =       1.00113520  +- 0.00097506  <WCTA2>                             C2 =
+ =       0.99917037  +- 0.00159764  <WCTA1*WCTA2>                       C3 =
+ =       0.99979579  +- 0.00034402  <WCTB1>                             C4 =
+ =       1.00026685  +- 0.00034341  <WCTB2>                             C5 =
+ =       0.99992550  +- 0.00049988  <WCTB1*WCTB2>                       C6 =
+ ===========================================================================
+
+1
+      1000          e+: cos(Theta) distr.                                                           
+           nent            sum           bmin           bmax
+         100000    0.69187E+05    0.38600E+03    0.46606E+05
+           undf           ovef           avex
+    0.00000E+00    0.00000E+00    0.69187E+00
+ -1.0000   0.469000D+03 X                                                                 I
+ -0.9600   0.712000D+03 X                                                                 I
+ -0.9200   0.740000D+03 X                                                                 I
+ -0.8800   0.727000D+03 X                                                                 I
+ -0.8400   0.705000D+03 X                                                                 I
+ -0.8000   0.655000D+03 X                                                                 I
+ -0.7600   0.640000D+03 X                                                                 I
+ -0.7200   0.583000D+03 X                                                                 I
+ -0.6800   0.552000D+03 X                                                                 I
+ -0.6400   0.560000D+03 X                                                                 I
+ -0.6000   0.530000D+03 X                                                                 I
+ -0.5600   0.524000D+03 X                                                                 I
+ -0.5200   0.493000D+03 X                                                                 I
+ -0.4800   0.456000D+03 X                                                                 I
+ -0.4400   0.474000D+03 X                                                                 I
+ -0.4000   0.514000D+03 X                                                                 I
+ -0.3600   0.462000D+03 X                                                                 I
+ -0.3200   0.471000D+03 X                                                                 I
+ -0.2800   0.440000D+03 X                                                                 I
+ -0.2400   0.420000D+03 X                                                                 I
+ -0.2000   0.451000D+03 X                                                                 I
+ -0.1600   0.496000D+03 X                                                                 I
+ -0.1200   0.422000D+03 X                                                                 I
+ -0.0800   0.414000D+03 X                                                                 I
+ -0.0400   0.386000D+03 X                                                                 I
+  0.0000   0.442000D+03 X                                                                 I
+  0.0400   0.407000D+03 X                                                                 I
+  0.0800   0.436000D+03 X                                                                 I
+  0.1200   0.432000D+03 X                                                                 I
+  0.1600   0.420000D+03 X                                                                 I
+  0.2000   0.472000D+03 X                                                                 I
+  0.2400   0.474000D+03 X                                                                 I
+  0.2800   0.542000D+03 X                                                                 I
+  0.3200   0.533000D+03 X                                                                 I
+  0.3600   0.544000D+03 X                                                                 I
+  0.4000   0.544000D+03 X                                                                 I
+  0.4400   0.559000D+03 X                                                                 I
+  0.4800   0.643000D+03 X                                                                 I
+  0.5200   0.680000D+03 X                                                                 I
+  0.5600   0.779000D+03 X                                                                 I
+  0.6000   0.851000D+03 X                                                                 I
+  0.6400   0.951000D+03 X                                                                 I
+  0.6800   0.104300D+04 X                                                                 I
+  0.7200   0.122400D+04 XX                                                                I
+  0.7600   0.149400D+04 XX                                                                I
+  0.8000   0.205300D+04 XXX                                                               I
+  0.8400   0.306100D+04 XXXX                                                              I
+  0.8800   0.573300D+04 XXXXXXXX                                                          I
+  0.9200   0.157810D+05 XXXXXXXXXXXXXXXXXXXXXX                                            I
+  0.9600   0.466060D+05 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+1
+      1100          e-: cos(Theta) distr.                                                           
+           nent            sum           bmin           bmax
+         100000   -0.69185E+05    0.38000E+03    0.46544E+05
+           undf           ovef           avex
+    0.00000E+00    0.00000E+00   -0.69185E+00
+ -1.0000   0.465440D+05 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXI
+ -0.9600   0.158720D+05 XXXXXXXXXXXXXXXXXXXXXXX                                           I
+ -0.9200   0.569800D+04 XXXXXXXX                                                          I
+ -0.8800   0.306100D+04 XXXX                                                              I
+ -0.8400   0.203100D+04 XXX                                                               I
+ -0.8000   0.150400D+04 XX                                                                I
+ -0.7600   0.122100D+04 XX                                                                I
+ -0.7200   0.103900D+04 X                                                                 I
+ -0.6800   0.986000D+03 X                                                                 I
+ -0.6400   0.845000D+03 X                                                                 I
+ -0.6000   0.771000D+03 X                                                                 I
+ -0.5600   0.680000D+03 X                                                                 I
+ -0.5200   0.634000D+03 X                                                                 I
+ -0.4800   0.577000D+03 X                                                                 I
+ -0.4400   0.538000D+03 X                                                                 I
+ -0.4000   0.538000D+03 X                                                                 I
+ -0.3600   0.546000D+03 X                                                                 I
+ -0.3200   0.549000D+03 X                                                                 I
+ -0.2800   0.477000D+03 X                                                                 I
+ -0.2400   0.451000D+03 X                                                                 I
+ -0.2000   0.419000D+03 X                                                                 I
+ -0.1600   0.438000D+03 X                                                                 I
+ -0.1200   0.447000D+03 X                                                                 I
+ -0.0800   0.405000D+03 X                                                                 I
+ -0.0400   0.441000D+03 X                                                                 I
+  0.0000   0.380000D+03 X                                                                 I
+  0.0400   0.417000D+03 X                                                                 I
+  0.0800   0.428000D+03 X                                                                 I
+  0.1200   0.478000D+03 X                                                                 I
+  0.1600   0.454000D+03 X                                                                 I
+  0.2000   0.438000D+03 X                                                                 I
+  0.2400   0.432000D+03 X                                                                 I
+  0.2800   0.470000D+03 X                                                                 I
+  0.3200   0.460000D+03 X                                                                 I
+  0.3600   0.524000D+03 X                                                                 I
+  0.4000   0.480000D+03 X                                                                 I
+  0.4400   0.434000D+03 X                                                                 I
+  0.4800   0.486000D+03 X                                                                 I
+  0.5200   0.515000D+03 X                                                                 I
+  0.5600   0.539000D+03 X                                                                 I
+  0.6000   0.567000D+03 X                                                                 I
+  0.6400   0.561000D+03 X                                                                 I
+  0.6800   0.583000D+03 X                                                                 I
+  0.7200   0.638000D+03 X                                                                 I
+  0.7600   0.653000D+03 X                                                                 I
+  0.8000   0.699000D+03 X                                                                 I
+  0.8400   0.722000D+03 X                                                                 I
+  0.8800   0.753000D+03 X                                                                 I
+  0.9200   0.698000D+03 X                                                                 I
+  0.9600   0.479000D+03 X                                                                 I
+1
+      1200          Energy distr: x=log10(1-s1/s)                                                   
+           nent            sum           bmin           bmax
+         100000   -0.14881E+08    0.00000E+00    0.28290E+04
+           undf           ovef           avex
+    0.14716E+05    0.00000E+00   -0.14881E+03
+ -6.0000   0.000000D+00 0                                                                 I
+ -5.9000   0.000000D+00 0                                                                 I
+ -5.8000   0.000000D+00 0                                                                 I
+ -5.7000   0.000000D+00 0                                                                 I
+ -5.6000   0.000000D+00 0                                                                 I
+ -5.5000   0.000000D+00 0                                                                 I
+ -5.4000   0.000000D+00 0                                                                 I
+ -5.3000   0.000000D+00 0                                                                 I
+ -5.2000   0.000000D+00 0                                                                 I
+ -5.1000   0.000000D+00 0                                                                 I
+ -5.0000   0.622000D+03 0XXXXXXXXXXXXXX                                                   I
+ -4.9000   0.657000D+03 0XXXXXXXXXXXXXXX                                                  I
+ -4.8000   0.600000D+03 0XXXXXXXXXXXXX                                                    I
+ -4.7000   0.654000D+03 0XXXXXXXXXXXXXXX                                                  I
+ -4.6000   0.686000D+03 0XXXXXXXXXXXXXXXX                                                 I
+ -4.5000   0.699000D+03 0XXXXXXXXXXXXXXXX                                                 I
+ -4.4000   0.801000D+03 0XXXXXXXXXXXXXXXXXX                                               I
+ -4.3000   0.813000D+03 0XXXXXXXXXXXXXXXXXX                                               I
+ -4.2000   0.871000D+03 0XXXXXXXXXXXXXXXXXXXX                                             I
+ -4.1000   0.883000D+03 0XXXXXXXXXXXXXXXXXXXX                                             I
+ -4.0000   0.960000D+03 0XXXXXXXXXXXXXXXXXXXXXX                                           I
+ -3.9000   0.998000D+03 0XXXXXXXXXXXXXXXXXXXXXXX                                          I
+ -3.8000   0.100700D+04 0XXXXXXXXXXXXXXXXXXXXXXX                                          I
+ -3.7000   0.111600D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXX                                       I
+ -3.6000   0.111200D+04 0XXXXXXXXXXXXXXXXXXXXXXXXX                                        I
+ -3.5000   0.116400D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXX                                      I
+ -3.4000   0.127200D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXX                                    I
+ -3.3000   0.123600D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXX                                     I
+ -3.2000   0.142300D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                                I
+ -3.1000   0.138100D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                                 I
+ -3.0000   0.153400D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                              I
+ -2.9000   0.160000D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                            I
+ -2.8000   0.168700D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                          I
+ -2.7000   0.178400D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                        I
+ -2.6000   0.182500D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                       I
+ -2.5000   0.186800D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                      I
+ -2.4000   0.194500D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                    I
+ -2.3000   0.200200D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                   I
+ -2.2000   0.213400D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                I
+ -2.1000   0.227600D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX            I
+ -2.0000   0.239300D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX          I
+ -1.9000   0.251800D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX       I
+ -1.8000   0.260900D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX     I
+ -1.7000   0.264200D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX    I
+ -1.6000   0.267900D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX   I
+ -1.5000   0.269300D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX   I
+ -1.4000   0.268400D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX   I
+ -1.3000   0.280200D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXI
+ -1.2000   0.281400D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXI
+ -1.1000   0.278900D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXI
+ -1.0000   0.282300D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXI
+ -0.9000   0.282900D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+ -0.8000   0.271800D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX  I
+ -0.7000   0.267500D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX   I
+ -0.6000   0.251200D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX       I
+ -0.5000   0.227400D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX            I
+ -0.4000   0.186000D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                      I
+ -0.3000   0.139900D+04 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                                 I
+ -0.2000   0.109900D+04 0XXXXXXXXXXXXXXXXXXXXXXXXX                                        I
+ -0.1000   0.862000D+03 0XXXXXXXXXXXXXXXXXXXX                                             I
+1
+      1300          Photon multiplicity                                                             
+           nent            sum           bmin           bmax
+         100000    0.19265E+06    0.00000E+00    0.28231E+05
+           undf           ovef           avex
+    0.00000E+00    0.00000E+00    0.19265E+01
+  0.0000   0.147160D+05 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                               I
+  1.0000   0.282310D+05 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+  2.0000   0.272420D+05 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX  I
+  3.0000   0.173870D+05 0XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX                         I
+  4.0000   0.798700D+04 0XXXXXXXXXXXXXXXXXX                                               I
+  5.0000   0.314300D+04 0XXXXXXX                                                          I
+  6.0000   0.953000D+03 0XX                                                               I
+  7.0000   0.266000D+03 0                                                                 I
+  8.0000   0.580000D+02 0                                                                 I
+  9.0000   0.160000D+02 0                                                                 I
+ 10.0000   0.000000D+00 0                                                                 I
+ 11.0000   0.000000D+00 0                                                                 I
+ 12.0000   0.100000D+01 0                                                                 I
+ 13.0000   0.000000D+00 0                                                                 I
+ 14.0000   0.000000D+00 0                                                                 I
+ 15.0000   0.000000D+00 0                                                                 I
+ 16.0000   0.000000D+00 0                                                                 I
+ 17.0000   0.000000D+00 0                                                                 I
+ 18.0000   0.000000D+00 0                                                                 I
+ 19.0000   0.000000D+00 0                                                                 I
+1
+      1500          Hardest phot.: theta (deg)                                                      
+           nent            sum           bmin           bmax
+          85284    0.76883E+07    0.29200E+03    0.15620E+05
+           undf           ovef           avex
+    0.00000E+00    0.00000E+00    0.90149E+02
+  0.0000   0.156200D+05 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXI
+  3.0000   0.151900D+04 XXXXXX                                                            I
+  6.0000   0.102900D+04 XXXX                                                              I
+  9.0000   0.496300D+04 XXXXXXXXXXXXXXXXXXXXX                                             I
+ 12.0000   0.433000D+04 XXXXXXXXXXXXXXXXXX                                                I
+ 15.0000   0.253300D+04 XXXXXXXXXX                                                        I
+ 18.0000   0.166300D+04 XXXXXX                                                            I
+ 21.0000   0.121000D+04 XXXX                                                              I
+ 24.0000   0.898000D+03 XXX                                                               I
+ 27.0000   0.749000D+03 XX                                                                I
+ 30.0000   0.555000D+03 XX                                                                I
+ 33.0000   0.560000D+03 XX                                                                I
+ 36.0000   0.541000D+03 XX                                                                I
+ 39.0000   0.442000D+03 X                                                                 I
+ 42.0000   0.434000D+03 X                                                                 I
+ 45.0000   0.399000D+03 X                                                                 I
+ 48.0000   0.438000D+03 X                                                                 I
+ 51.0000   0.427000D+03 X                                                                 I
+ 54.0000   0.408000D+03 X                                                                 I
+ 57.0000   0.369000D+03 X                                                                 I
+ 60.0000   0.328000D+03 X                                                                 I
+ 63.0000   0.349000D+03 X                                                                 I
+ 66.0000   0.380000D+03 X                                                                 I
+ 69.0000   0.368000D+03 X                                                                 I
+ 72.0000   0.332000D+03 X                                                                 I
+ 75.0000   0.360000D+03 X                                                                 I
+ 78.0000   0.353000D+03 X                                                                 I
+ 81.0000   0.335000D+03 X                                                                 I
+ 84.0000   0.333000D+03 X                                                                 I
+ 87.0000   0.368000D+03 X                                                                 I
+ 90.0000   0.292000D+03 X                                                                 I
+ 93.0000   0.310000D+03 X                                                                 I
+ 96.0000   0.363000D+03 X                                                                 I
+ 99.0000   0.346000D+03 X                                                                 I
+ *******   0.342000D+03 X                                                                 I
+ *******   0.353000D+03 X                                                                 I
+ *******   0.354000D+03 X                                                                 I
+ *******   0.400000D+03 X                                                                 I
+ *******   0.348000D+03 X                                                                 I
+ *******   0.354000D+03 X                                                                 I
+ *******   0.363000D+03 X                                                                 I
+ *******   0.377000D+03 X                                                                 I
+ *******   0.409000D+03 X                                                                 I
+ *******   0.421000D+03 X                                                                 I
+ *******   0.470000D+03 X                                                                 I
+ *******   0.441000D+03 X                                                                 I
+ *******   0.463000D+03 X                                                                 I
+ *******   0.501000D+03 X                                                                 I
+ *******   0.535000D+03 XX                                                                I
+ *******   0.624000D+03 XX                                                                I
+ *******   0.737000D+03 XX                                                                I
+ *******   0.890000D+03 XXX                                                               I
+ *******   0.120100D+04 XXXX                                                              I
+ *******   0.162700D+04 XXXXXX                                                            I
+ *******   0.251200D+04 XXXXXXXXXX                                                        I
+ *******   0.427900D+04 XXXXXXXXXXXXXXXXXX                                                I
+ *******   0.519400D+04 XXXXXXXXXXXXXXXXXXXXXX                                            I
+ *******   0.113400D+04 XXXX                                                              I
+ *******   0.150100D+04 XXXXXX                                                            I
+ *******   0.155500D+05 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXI
+
+ |||||||||||||||||||||||||||||||||||||||||||||||||||
+   Xsection_tot =   5466.28076537 [pb]
+   error        =      9.97950598 [pb]
+ |||||||||||||||||||||||||||||||||||||||||||||||||||

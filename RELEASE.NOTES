@@ -1,7 +1,34 @@
                 ================================
-                = RELEASE NOTES OF BHWIDE 1.08 =
+                = RELEASE NOTES OF BHWIDE 1.09 =
                 ================================
 		
+--------------------------
+What's NEW in VERSION 1.09
+--------------------------
+
+* Added ./input and ./output subdirectories in the main directory for input
+  and output files.
+* Added the subdirectory ./bin for executable files.
+* Input parameters moved from the main program to data files in the directory
+  ./input and the corresponding reading/parsing routines added in ./bhw/bhwid1.f
+  (BhwDat and BhwUser). Default parameter values are in ./input/bhw_default.inp
+  and they are read in the first stage of program initialization. Other values
+  of any selected parameters can be supplied by the user in a text file located
+  in the same directory, its name should be passed as a program argument,
+  see README.
+* An interface to Les Houches Event (LHE) file added in ./interface/lheint.f.
+* Added a common block with input and output directories path-names, to be
+  set in the main program, see the example in ./demo/demo.f.
+* Total number of events to be generated NevTot, random generator seed InSeed
+  and the option KeyLHE for switching on/off the LHE file creation added to
+  input parameters and to the NPAR array, see README for details.
+* Output information on cross sections and statistical errors moved to the
+  XPAR elements with indices increased by 10 w.r.t. the previous versions
+  (to avoid overriding some input parameters).
+* A demonstration program in ./demo/demo.f modified (simplified).
+* Some modifications made in Makefile and Makefile.inc - adjusted to a new
+  directory stucture and an export version of the program.
+
 --------------------------
 What's NEW in VERSION 1.08
 --------------------------
@@ -89,7 +116,5 @@ What's NEW in VERSION 1.01
   and ALIBABA virtual corrections libraries should be equivalent.
 * Real part of the photon vacuum polarization in ALIBABA routines
   replaced by more recent calculations (with 3 options: KeyPia=1,2,3).
-
-
 
 

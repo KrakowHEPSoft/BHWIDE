@@ -2,7 +2,7 @@
 include ../Makefile.inc
 #############################################################################
 LOCAL_LIB   = interface.a 
-LIB_OBJECTS = intali.o intbab.o
+LIB_OBJECTS = intali.o intbab.o intlhe.o
 #############
 AR = ar
 ARFLAGS = rsv

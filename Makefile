@@ -1,74 +1,53 @@
 #=============================================================================
 #
-#	makecClean    -> cleans up this directory
+#	make run      -> runs demo program
+#	make plot     -> plots histograms in LaTeX and compares outputs
+#	make clean    -> cleans up this directory
 #	make Clean    -> cleans up all MC program directories
-#	make CLEAN    -> cleans up all directories
-#       make export   -> creates a program export-archive
-#       make tar-all  -> creates a program full-archive
-#       make count-wh-lines  -> counts line of the WINHAC program source code
-#       make count-all-lines -> counts line of the full package source code
+#       make tar      -> creates a program export-archive
 #
 #=============================================================================
 ####### Include common settings
 include ./Makefile.inc
 ###############################################################################
 #=============================================================================
-#  Name and version of MC program -> main directory name
-MCNAME = bhwide-1.08
-#=============================================================================
-COMMAND = demo.exe
 #  Paths  to all subdirectories
 PATHDE = ./demo
 PATHBW = ./bhw
 PATHEW = ./ewc
 PATHIN = ./interface
 PATHGL = ./glib
-PATHLE = ./lep-ws95
-PATHTE = ./tests
+PATHBI = ./bin
+PATHIP = ./input
+PATHOP = ./output
 #=============================================================================
-.PHONY: demo clean Clean CLEAN export tar-all count-bhw-lines count-all-lines 
+.PHONY: run plot clean Clean tar
 #=============================================================================
-# Run a simple demo program for BHWIDE
-demo:
-	(cd ./$(PATHDE); make demo)
+# Run a demo program for BHWIDE
+run:
+	(cd $(PATHDE); make run)
+# Plot histograms and compare outputs
+plot:
+	(cd $(PATHDE); make plot)
 #=============================================================================
 clean:
 	\rm -f *~
-Clean:	clean
 	cd $(PATHDE); make clean
 	cd $(PATHBW); make clean
 	cd $(PATHEW); make clean
 	cd $(PATHIN); make clean
 	cd $(PATHEW); make clean
 	cd $(PATHGL); make clean
-CLEAN:	Clean
-	cd $(PATHLE); make clean
-	cd $(PATHTE); make clean
+	cd $(PATHIP); make clean
+	cd $(PATHOP); make clean
+Clean:	clean
+	cd $(PATHOP); make Clean
 #-----------------------------------------------------------------------
-#  Create a program export-archive  
-MCEXP = $(MCNAME)-export
-export: Clean
-	mkdir $(MCEXP); 
-	(cp -a ./Makefile $(MCEXP)/; cp -a ./Makefile.inc $(MCEXP)/; \
-	cp -a ./README $(MCEXP)/; cp -a ./RELEASE.NOTES $(MCEXP)/; \
-	cp -a $(PATHDE) $(MCEXP)/; cp -a $(PATHBW) $(MCEXP)/; \
-	cp -a $(PATHEW) $(MCEXP)/; cp -a $(PATHIN) $(MCEXP)/; \
-	cp -a $(PATHGL) $(MCEXP) )
-	tar cvzf $(MCEXP).tar.gz $(MCEXP)
-	chmod -w $(MCEXP).tar.gz
-	(mv $(MCEXP).tar.gz ../; rm -R $(MCEXP) )
-#-----------------------------------------------------------------------
-#  Create a program full-archive  
-MCALL = $(MCNAME)-all
-tar-all: CLEAN
-	(cd ../; tar cvzf $(MCALL).tar.gz  $(MCALL) )
-	(cd ../; chmod -w $(MCALL).tar.gz)
-#-----------------------------------------------------------------------
-#################### Lines counting ####################################
-count-bhw-lines:	
-	( cat bhw/*.f | wc -l )
-#
-count-all-lines:
-	( find . -name '*.f' -exec cat {} \; | wc -l )
+#  Create a program tar archive  
+MCALL = $(MCNAME)
+tar: Clean
+	(cd ../; cp -a $(MCALL)-export $(MCALL); \
+	tar cvzf $(MCALL).tar.gz  $(MCALL); \
+	rm -rf $(MCALL); chmod -w $(MCALL).tar.gz )
 #-----------------------------------------------------------------------
 

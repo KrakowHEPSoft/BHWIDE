@@ -1,6 +1,9 @@
 #########################################################################################
 # Adjust names/flags according to your system 
 #########################################################################################
+#=============================================================================
+#=== Name and version of MC program
+MCNAME = bhwide-1.09
 #=== Compiler name and flags of g77 
 #FFLAGS  = -O -fno-automatic -finit-local-zero -fno-emulate-complex
 #FFLAGS  = -g -fdebug-kludge

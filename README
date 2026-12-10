@@ -1,6 +1,6 @@
 ==============================================================================
 ------------------------------------------------------------------------------
-                        README of BHWIDE version 1.08
+                        README of BHWIDE version 1.09
 ------------------------------------------------------------------------------
 ==============================================================================
 
@@ -17,7 +17,7 @@ Documentation:
 
 There is still no COMPLETE UP-TO-DATE documentation, sorry!
 See comments in the source code, for example in: 
-   bhwide-1.08-export/bhw/bhwide.f, bhwid1.f, model1.f, model2.f
+   bhwide-1.09-export/bhw/bhwide.f, bhwid1.f, model1.f, model2.f
 
 Long write-up:
 ++++++++++++++ 
@@ -49,46 +49,81 @@ Other related papers:
 5. S. Actis et al., "Quest for precision in hadronic cross sections at low 
    energy: Monte Carlo tools vs. experimental data", 
    Eur. Phys. J. C66 (2010) 585; arXiv: 0912.0749 [hep-ph]. 
-
+6. W. Placzek, M. Skrzypek, B.F.L. Ward, "Bhabha Scattering at Future Colliders
+   with BHLUMI/BHWIDE", Acta Phys. Polon. Supp. 19 (2026) 2, 2-A2;
+   arXiv: 2601.15265 [hep-ph].
+    
 -------------
 Availability:
 -------------
 
 WWW:
-https://placzek.web.cern.ch/bhwide/
+https://placzek.web.cern.ch/bhwide
+GitHub:
+https://github.com/KrakowHEPSoft/BHWIDE
 
 -----------------------------------
 How to START your work with BHWIDE:
 -----------------------------------
 
 After unpacking the distribution directory with
-     > tar xvzf bhwide-1.08-export.tar.gz
+     > tar xvzf bhwide-1.09-export.tar.gz
 you should inspect Makefile.inc in the main directory to check whether
 the compiler name, flags, etc. are set according to your system configuration.
 If not, re-set them appropriately in this file.
 
-Now you can execute a demonstration program: 
-     > cd bhwide-1.08-export
-     > make demo 
-The program should run immediately and produce the output file: 
-   bhwide-1.08-export/demo/demo.output 
-and some plots (LaTeX format) in: 
-   bhwide-1.08-export/demo/demo.tex  
-If you have LaTeX (pdflatex) and a PDF viewer gv then the plots should
-pop-up on your screen!
-In this case you are executing the main program:
-   bhwide-1.08-export/demo/demo.f
-See routine BHWdem there. It is an instructive example on how to
-set up input parameters and run BHWIDE with variable/constant weights. 
-Then you can compare your results with the pre-prepared output from
-the run on Linux Ubuntu-24.04 with the gfortran compiler:
-GNU Fortran (GCC) 13.2.0 (Ubuntu 13.2.0-23ubuntu4)
-located in the files:
-   bhwide-1.08-export/demo/demo_100k.output   <-- text-file output
-   bhwide-1.08-export/demo/demo_100k.pdf      <-- plots in PDF format
+To build and run the demonstration program:
+   > cd bhwide-1.09-export
+   > make run
+To create/view histograms in the LaTeX format:
+with some pre-prepared output:
+   > make plot
+
+At the end, it compares the generated results with the pre-prepared output
+in the file ./demo/demo_100k.output from the run on Linux Ubuntu-24.04.5 LTS
+with the gfortran compiler: GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0.
+The file ./demo/demo_100k.pdf contains the corresponding plots in the PDF format.
+
+The program reads values of its steering parameters first from the default
+input file ./input/bhw_defaults.inp (which should not be modified),
+and then some subset of them, specific to this demo run, from the file
+./input/demo.inp which is passed to BHWIDE as a program argument.
+Results from the run, including LHE records, are stored in output files
+in the directory ./output. The file ./demo/demo.f together with
+./demo/Makefile provide an example how to run BHWIDE.
+
+In order to run BHWIDE, one should first create the main program similar to
+the one in ./demo/demo.f and prepare a text file in the input directory,
+named e.g. mybhw.inp, containg those input parameters whose values one
+wishes to change w.r.t. the default ones in ./input/bhw_default.inp.
+The simplest way to compile, link and run the program to prepare and use an
+appropriate Makefile, similar to ./demo/Makefile. It is also possible to run
+it directly from a shell:
+   > ./bin/bhwide ./input/mybhw.inp
+One should remember to set path-names of input/output directories
+in the main program code relative to the working directory.
+
+In the input file use one lowercase parameter and value per line, separated
+by whitespaces. Blank lines and lines starting with # are ignored. Omitted
+parameters keep their defaults. A path in an lhe entry may contain spaces,
+without quotes. Example mybhw.inp:
+   events 1000
+   seed   12345
+   lhe    sample.lhe
+   cmsene 91.0
+
+To use all defaults, run ./bin/bhwide with no arguments. It generates
+100000 weighted events with RANMAR seed its internal default value.
+By default, creating the LHE file is switched off, i.e. keylhe = 0. 
+
+Supported input parameters (they are case-sensitive -- stick to lowercase):
+   events seed lhe
+   cmsene thminp thmaxp thmine thmaxe enminp enmine acolli epscms wtmax
+   amaz gammz sinw2 amtop amhig
+   keywgt keyrnd keycha keyzof keyewc keylib keymod keypia keylhe
 
 ------------------------------------
-Main features of BHWIDE version 1.08
+Main features of BHWIDE version 1.09
 ------------------------------------
 
 * Multiple photons with FINITE transverse momenta generated according to the 
@@ -109,12 +144,13 @@ Main features of BHWIDE version 1.08
 Topography of BHWIDE:
 ---------------------
 
-bhlwide-1.08-export/demo/       Working directory with demo
-bhlwide-1.08-export/bhw/        Monte Carlo event generator
-bhlwide-1.08-export/lib/        Tools for Monte Carlo and for histogramming
-bhlwide-1.08-export/interface/  Interfaces to ElectroWeak Libraries   
-bhlwide-1.08-export/ewc/        Directory with ElectroWeak Libraries          
-bhlwide-1.08-export/dok/        Documentation in PostScript
+bhlwide-1.09-export/demo/       Working directory with demo
+bhlwide-1.09-export/bhw/        Monte Carlo event generator
+bhlwide-1.09-export/lib/        Tools for Monte Carlo and for histogramming
+bhlwide-1.09-export/interface/  Interfaces to ElectroWeak Libraries and LHE file 
+bhlwide-1.09-export/ewc/        Directory with ElectroWeak Libraries          
+bhlwide-1.09-export/input/      Direcory with input-paramete files
+bhlwide-1.09-export/output/     Direcory with output files, including LHE file
 
 -----------------------
 Input/Output of BHWIDE:
@@ -124,7 +160,7 @@ Input/Output of BHWIDE:
 !                 INPUT and OUTPUT of BHWIDE                           !
 !----------------------------------------------------------------------!
 ! All input and output goes through parameters in                      !
-!                 CALL BHWIDE(MODE,XPAR,NPAR)                          !
+!                 CALL BHWID1(MODE,XPAR,NPAR)                          !
 ! and through /MOMSET/ and /WGTALL/ common blocks.                     !
 ! In the following we shall  briefly indicate the meaning of the       !
 ! above parameters/variables.                                          !
@@ -132,7 +168,7 @@ Input/Output of BHWIDE:
 ! IF( MODE =-1 ) THEN                                                  !
 ! ===================                                                  !
 ! Initialization is performed, all input parameters are transfered     !
-! through XPAR and NPAR.                                               !
+! through arrays XPAR(100) and NPAR(100).                              !
 ! In the following table we indicate the meaning of NPAR, XPAR.        !
 !                                                                      !
 !      Table,           Input parameters of BHWIDE                     !
@@ -146,12 +182,12 @@ Input/Output of BHWIDE:
 !                   =1 Z-OFF (for tests!)                              !
 !            KeyCha - channel choice:                                  !
 !                   =0 both s and t-channels + interferences (DEFAULT) !
-!                   =1 s-channel only (for tests!), with KeyMod=2      !
-!                   =2 t-channel only (for tests!), with KeyMod=2      !
+!                   =1 s-channel only (for tests!)                     !
+!                   =2 t-channel only (for tests!)                     !
 !            KeyWgt - switch for constant, variable weight WTMOD:      !
 !                   =0 WTMOD=1 useful for apparatus Monte Carlo,       !
 !                      To make it more efficient the user may need     !
-!                      to adjust a value of WTMAX in routine BHWID1    !
+!                      to adjust a value of WTMAX (input parameter)    !
 !                   =1 WTMOD varying, faster/safer, RECOMMENDED        !
 !            KeyRnd =1,2 type of random number generator RANMAR,RANECU !
 !  NPAR( 2) =KeyRad =1000*KeyEWC +100*KeyLib +10*KeyMod +KeyPia        !
@@ -177,6 +213,9 @@ Input/Output of BHWIDE:
 !                   =5 ON, F. Jegerlehner, 24 July 2026.               !
 !                   NOTE: Now it works for both ALIBABA and BABAMC     !
 !                         rutines as well as for KeyEWC=0!             !
+!  NPAR( 3) =KeyLHE = 0/1: writing events to LHE file OFF/ON           !       
+!  NPAR( 4) =NevTot Total number of events to be generated             !
+!  NPAR( 5) =InSeed Random number generator initial seed               !
 !  XPAR( 1) =CMSENE Total center mass energy [GeV]                     !
 !  XPAR( 2) =THMINP Minimum scattering angle [deg] for positron        !
 !  XPAR( 3) =THMAXP Maximum scattering angle [deg] for positron        !
@@ -247,8 +286,8 @@ Input/Output of BHWIDE:
 !  WTSET(11)    O(alhpa^1)exp (YFS exponentiated)                      !
 !  WTSET(20)    O(alpha^0)    (non-exponentiated)                      !
 !  WTSET(21)    O(alhpa^1)    (non-exponentiated)                      ! 
-!  -> Extra weight for KeyEWC=1 and KeyLib=2:                          !
-!  WTSET(31)    O(alhpa^1)exp_QED (YFS exp. pure QED corrections)      !
+! -> Extra:                                                            !  
+!  WTSET(31)    O(alhpa^1)exp pure QED cor. for KeyLib=2 and KeyEWC=1  !
 !----------------------------------------------------------------------!
 ! Principal weight from MODEL1 (used to calculate WTMOD) is WTSET( 1). !
 ! The best and default set-up for MODEL1 is:                           !
@@ -260,8 +299,8 @@ Input/Output of BHWIDE:
 !  WTSET(111)    O(alhpa^1)exp (YFS exponentiated)                     !
 !  WTSET(120)    O(alpha^0)    (non-exponentiated)                     !
 !  WTSET(121)    O(alhpa^1)    (non-exponentiated)                     ! 
-!  -> Extra weight for KeyEWC=1 and KeyLib=2:                          !
-!  WTSET(131)    O(alhpa^1)exp_QED (YFS exp. pure QED corrections)     !
+! -> Extra:                                                            !  
+!  WTSET(131)    O(alhpa^1)exp pure QED cor. for KeyLib=2 and KeyEWC=1 !
 !----------------------------------------------------------------------!
 ! Principal weight from MODEL2 (used to calculate WTMOD) is WTSET(101).!
 ! The best and default set-up for MODEL2 is:                           !
@@ -277,14 +316,14 @@ Input/Output of BHWIDE:
 !----------------------------------------------------------------------! 
 !  NPAR(10)  NEVGEN  Number of generated MC events                     !
 !  NPAR(20)  IEVENT  Number of generated MC events                     !
-!  XPAR(10)   XMCPB  Total x-section [pb]                              !
-!  XPAR(11)    EREL  The relative error of XPAR(10)                    !
-!  XPAR(12)     XMC  Total x-section [GEV**-2]                         !
-!  XPAR(20)  SIG0PB  Crude total MC x-section [pb] which is necessary  !
+!  XPAR(20)   XMCPB  Total x-section [pb]                              !
+!  XPAR(21)    EREL  The relative error of XPAR(10)                    !
+!  XPAR(22)     XMC  Total x-section [GEV**(-2)]                       !
+!  XPAR(30)  SIG0PB  Crude total MC x-section [pb] which is necessary  !
 !                    for rescaling histograms in run with              !
 !                    weighted events.                                  !
-!  XPAR(21)          =0, error of XPAR(20) is zero                     !
-!  XPAR(20)    SIG0  Crude x-section as XPAR(20) but in [GeV**(-2)]    !
+!  XPAR(31)          =0, error of XPAR(20) is zero                     !
+!  XPAR(32)    SIG0  Crude x-section as XPAR(30) but in [GeV**(-2)]    !
 !----------------------------------------------------------------------!
 ! For constant weight option KEYWGT=0 (convevience in rescaling histos)!
 ! we put XPAR(20,21,22)=XPAR(10,11,12)                                 !   
@@ -309,7 +348,10 @@ Acknowledgements
 We thank Norman Graf, Martin Gruenewald and Helmut Marsiske for comments,
 particularly for finding programming bugs/exceptions causing problems on 
 some platforms.
-
+We are indebted to Karl Ehataht for his comments and suggestions concerning
+adaptation of BHWIDE to the FCC software stack, in particular for providing
+us the Fortran code for handling the input data and output LHE-format files.
+Its customized version was used for the corresponding interfaces in BHWIDE.
 
    Good luck!
    

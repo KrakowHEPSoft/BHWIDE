@@ -1,0 +1,65 @@
+#=================================================================================
+# Default input file for BHWIDE - do not modify it!
+# Instead create your own input file with input paramteter you wish to change
+# and pass its path-name as a program argument, e.g. ./bin/bhwide ./input/demo.inp
+# See Makefile in the directory ../demo for more details.
+# Line begining with # is treated as a comment. 
+#=================================================================================
+# Number of events to be generated
+events 100000   
+# Random number generator seed
+seed   0      
+# CMS Energy = 2*Ebeam [GeV]
+cmsene  91.188    
+# Detector range ThetaMin [deg] for positrons
+thminp  10.0      
+# Detector range ThetaMax [deg] for positrons
+thmaxp 170.0      
+# Detector range ThetaMin [deg] for electrons
+thmine  10.0      
+# Detector range ThetaMax [deg] for electrons
+thmaxe 170.0      
+# Energy minimum [GeV] for detected positrons
+enminp   0.2      
+# Energy minimum [GeV] for detected electrons
+enmine   0.2      
+# Maximum acollinearity [deg] of final-state e+e-
+acolli  10.0      
+# Infrared cut on photon energy in centre-of-mass frame
+epscms  1d-5     
+# Maximum Weight for rejection
+wtmax    3.0      
+# Z-boson mass
+amaz    91.1879   
+# Z-boson width (might be recalculated by EW library)
+gammz    2.4955   
+# sin^2(theta_W) (might be recalculated by EW library)   
+sinw2    0.23122  
+# top quark mass
+amtop  172.60     
+# Higgs-boson mass
+amhig  125.13
+# Name of Les Houches Event (LHE) record file
+lhe    bhwide.lhe 
+#--------------------------------------------------------------------------------------------
+# Keys for program options
+#--------------------------------------------------------------------------------------------
+# 0/1: unweighted (constant weight = 1.0) / weighted (variable-weight) events
+keywgt   1       
+# 1/2/3: Random generator choice (recommended 1) for RANMAR
+keyrnd   1       
+# 0/1/2: Process-channel choice: all/s-only/t-only (default 0)
+keycha   0        
+# 0/1: Z-boson  contribution ON/OFF (default 0)
+keyzof   0       
+# 0/1: Electroweak corrections (EWC) OFF/ON (default 1); for 0 only QED corrections
+keyewc   1       
+# 1/2: EWC library choice: ALIBABA/BABAMC (recommended 2)
+keylib   2       
+# 1/2: Hard bremsstrahlund matrix element from MODEL1/MODEL2 (default 1)
+keymod   1      
+# 1/2/3/4/5: Vacuum polarization option (recommended 5)
+keypia   5       
+# 0/1: Writing events to LHE file OFF/ON
+keylhe   0
+#=================================================================================
